@@ -1,0 +1,30 @@
+$schema: https://azuremlschemas.azureedge.net/latest/pipelineJob.schema.json
+type: pipeline
+
+display_name: SKCT_38_SmartMeter_Pipeline
+experiment_name: SKCT_38_SmartMeter_Exp
+description: Azure ML Pipeline for Smart Meter Anomaly Detection (Student Roll No: 38)
+
+jobs:
+  # 1. Prepare Data Component
+  data_preparation:
+    type: command
+    component:
+      name: data_prep_component
+      display_name: Data Preparation Step
+      command: >-
+        python data_prep.py
+      environment: azureml:AzureML-sklearn-1.0-ubuntu20.04-py38-cpu:1
+      code: code/
+
+  # 2. Train and Evaluate Models (MLflow tracks 12 runs inside)
+  training_evaluation:
+    type: command
+    component:
+      name: model_training_eval_component
+      display_name: Model Training and Evaluation Step
+      command: >-
+        pip install mlflow matplotlib seaborn pandas numpy scikit-learn &&
+        python training.py
+      environment: azureml:AzureML-sklearn-1.0-ubuntu20.04-py38-cpu:1
+      code: code/
